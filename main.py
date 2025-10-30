@@ -129,7 +129,7 @@ def crsf_to_pwm_motor(crsf_value):
         
     
 
-def pwm_task(channels):
+def steering_control(channels):
     """Основная задача управления PWM и H-мостом"""
     if channels and len(channels) >= 5:
         # Канал 4 (индекс 3) - включение системы
@@ -193,7 +193,7 @@ while True:
    
     channels = read_crsf_channels()
     print(f"Каналы: {channels}")
-    pwm_task(channels)
+    steering_control(channels)
     utime.sleep_ms(10)
 
 
