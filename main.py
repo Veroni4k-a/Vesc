@@ -126,10 +126,52 @@ def crsf_to_pwm_motor(crsf_value):
     # Ограничиваем максимальное значение
     return min(pwm_value, PWM_MAX)
             
+def steering_control(ch0):
+ 
+    current = (ch0 - CRSF_MID) * MAX_CURRENT / CRSF_AMP
+   
+    if current > MAX_CURRENT:
+        current = MAX_CURRENT
+    elif current < -MAX_CURRENT:
+        current = -MAX_CURRENT
+    
+    print(f"Steering current: {current:.2f}A")
+    
+   
+    if abs(current) < DEADZONE:
+        packet = vesc.set_current_brake(0)  
+        print_packet_hex(packet, "STEERING_BRAKE")
+        print("Steering deadzone - braking")
+        return
+    
+    
+    if current > 0:  
+        if right_endstop_hit():
+            
+            packet = vesc.set_current_brake(0)
+            print_packet_hex(packet, "STEERING_BRAKE")
+            print("RIGHT endstop hit - steering blocked")
+        else:
+            
+            packet = vesc.set_current(current)
+            print_packet_hex(packet, f"STEERING_RIGHT_{current:.2f}A")
+            print(f"RIGHT steering: {current:.2f}A")
+    
+    elif current < 0:  
+        if left_endstop_hit():
+            
+            packet = vesc.set_current_brake(0)
+            print_packet_hex(packet, "STEERING_BRAKE")
+            print("LEFT endstop hit - steering blocked")
+        else:
+            # Поворот влево разрешен
+            packet = vesc.set_current(current)
+            print_packet_hex(packet, f"STEERING_LEFT_{abs(current):.2f}A")
+            print(f"LEFT steering: {current:.2f}A")
         
     
 
-def steering_control(channels):
+def throttle_control(channels):
     """Основная задача управления PWM и H-мостом"""
     if channels and len(channels) >= 5:
         # Канал 4 (индекс 3) - включение системы
@@ -193,7 +235,8 @@ while True:
    
     channels = read_crsf_channels()
     print(f"Каналы: {channels}")
-    steering_control(channels)
+    steering_control(channels[0])
+    throttle_control(channels)
     utime.sleep_ms(10)
 
 
