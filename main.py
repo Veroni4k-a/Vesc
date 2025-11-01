@@ -1,4 +1,4 @@
-from machine import Pin, SoftSPI, PWM
+from machine import Pin, SoftSPI, PWM,WDT
 import machine
 import time
 import utime
@@ -34,7 +34,7 @@ DEADZONE = 0.1
 
 crsf_uart = machine.UART(1, baudrate=420000, rx=13)
 vesc_uart = machine.UART(2, baudrate=115200, tx=45, rx=0)
-
+wdt = WDT(timeout=2000)
 
 CHANNELS_STRUCT = {}
 for i in range(16):
@@ -351,5 +351,5 @@ while True:
         motor_pwm.duty_u16(65535)
         #print("NO CRSF SIGNAL - SAFETY MODE")
     
-    
+    wdt.feed()
     utime.sleep_ms(10)
