@@ -80,7 +80,7 @@ def steering_control(ch0):
     
    
     if abs(current) < DEADZONE:
-        packet = vesc.set_current_brake(0)  
+        packet = vesc.set_current_brake(MAX_CURRENT)  
         print_packet_hex(packet, "STEERING_BRAKE")
         print("Steering deadzone - braking")
         return
@@ -89,7 +89,7 @@ def steering_control(ch0):
     if current > 0:  
         if right_endstop_hit():
             
-            packet = vesc.set_current_brake(0)
+            packet = vesc.set_current_brake(MAX_CURRENT)
             print_packet_hex(packet, "STEERING_BRAKE")
             print("RIGHT endstop hit - steering blocked")
         else:
@@ -101,7 +101,7 @@ def steering_control(ch0):
     elif current < 0:  
         if left_endstop_hit():
             
-            packet = vesc.set_current_brake(0)
+            packet = vesc.set_current_brake(MAX_CURRENT)
             print_packet_hex(packet, "STEERING_BRAKE")
             print("LEFT endstop hit - steering blocked")
         else:
