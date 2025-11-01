@@ -60,11 +60,12 @@ def get_channels(data):
         channel_values.append(getattr(channels, f"ch{i}"))
     return channel_values
 
+"""
 def print_packet_hex(packet, command_name):
-    """Выводит пакет в hex-формате"""
+    
     hex_string = " ".join(["{:02x}".format(b) for b in packet])
     print(f"VESC {command_name} packet: [{hex_string}] (len={len(packet)})")
-
+"""
 def steering_control(ch0):
 
     ch0 = (CRSF_MAX + CRSF_MIN) - ch0
@@ -76,13 +77,13 @@ def steering_control(ch0):
     elif current < -MAX_CURRENT:
         current = -MAX_CURRENT
     
-    print(f"Steering current: {current:.2f}A")
+   # print(f"Steering current: {current:.2f}A")
     
    
     if abs(current) < DEADZONE:
         packet = vesc.set_current_brake(MAX_CURRENT)  
-        print_packet_hex(packet, "STEERING_BRAKE")
-        print("Steering deadzone - braking")
+        #print_packet_hex(packet, "STEERING_BRAKE")
+        #print("Steering deadzone - braking")
         return
     
     
@@ -90,25 +91,25 @@ def steering_control(ch0):
         if right_endstop_hit():
             
             packet = vesc.set_current_brake(MAX_CURRENT)
-            print_packet_hex(packet, "STEERING_BRAKE")
-            print("RIGHT endstop hit - steering blocked")
+            #print_packet_hex(packet, "STEERING_BRAKE")
+            #print("RIGHT endstop hit - steering blocked")
         else:
             
             packet = vesc.set_current(current)
-            print_packet_hex(packet, f"STEERING_RIGHT_{current:.2f}A")
-            print(f"RIGHT steering: {current:.2f}A")
+            #print_packet_hex(packet, f"STEERING_RIGHT_{current:.2f}A")
+            #print(f"RIGHT steering: {current:.2f}A")
     
     elif current < 0:  
         if left_endstop_hit():
             
             packet = vesc.set_current_brake(MAX_CURRENT)
-            print_packet_hex(packet, "STEERING_BRAKE")
-            print("LEFT endstop hit - steering blocked")
+            #print_packet_hex(packet, "STEERING_BRAKE")
+            #print("LEFT endstop hit - steering blocked")
         else:
             # Поворот влево разрешен
             packet = vesc.set_current(current)
-            print_packet_hex(packet, f"STEERING_LEFT_{abs(current):.2f}A")
-            print(f"LEFT steering: {current:.2f}A")
+            #print_packet_hex(packet, f"STEERING_LEFT_{abs(current):.2f}A")
+            #print(f"LEFT steering: {current:.2f}A")
 
 
 def crsf_to_pwm_motor(crsf_value):
@@ -162,7 +163,7 @@ def throttle_control(channels):
                 pwm_duty = crsf_to_pwm_motor(throttle_channel)
                 safe_pwm = limit_pwm(65535 - pwm_duty)
                 motor_pwm.duty_u16(safe_pwm)
-                print(f"THROTTLE FORWARD: PWM={pwm_duty}")
+                #print(f"THROTTLE FORWARD: PWM={pwm_duty}")
                 
             elif throttle_channel < CRSF_MID - 200:
                 
@@ -174,7 +175,7 @@ def throttle_control(channels):
                 pwm_duty = crsf_to_pwm_motor(throttle_channel)
                 safe_pwm = limit_pwm(65535 - pwm_duty)
                 motor_pwm.duty_u16(safe_pwm)
-                print(f"THROTTLE REVERSE: PWM={pwm_duty}")
+                #print(f"THROTTLE REVERSE: PWM={pwm_duty}")
                 
             else:
                 
@@ -182,7 +183,7 @@ def throttle_control(channels):
                 GPIO_FWD.value(0)
                 GPIO_REV.value(0)
                 motor_pwm.duty_u16(65535)
-                print("THROTTLE STOP")
+                #print("THROTTLE STOP")
         else:
             
             GPIO_KSI.value(0)
@@ -190,13 +191,13 @@ def throttle_control(channels):
             GPIO_FWD.value(0)
             GPIO_REV.value(0)
             motor_pwm.duty_u16(65535)
-            print("SYSTEM OFF")
+            #print("SYSTEM OFF")
     else:
 
         GPIO_KSI.value(0)
         GPIO_EN.value(0)
         motor_pwm.duty_u16(65535)
-        print("NO CHANNEL DATA")
+        #print("NO CHANNEL DATA")
         
 class VescUart:
     def __init__(self, uart):
@@ -313,8 +314,8 @@ def read_crsf_channels():
 
 vesc = VescUart(vesc_uart)
 last_channels = None
-print("Endstops: LEFT_PIN={}, RIGHT_PIN={}".format(LEFT_ENDSTOP_PIN, RIGHT_ENDSTOP_PIN))
-print("Max current: {}A, Deadzone: {}".format(MAX_CURRENT, DEADZONE))
+#print("Endstops: LEFT_PIN={}, RIGHT_PIN={}".format(LEFT_ENDSTOP_PIN, RIGHT_ENDSTOP_PIN))
+#print("Max current: {}A, Deadzone: {}".format(MAX_CURRENT, DEADZONE))
 
 
 
@@ -336,7 +337,7 @@ while True:
             
             ch0_normalized = (channels[0] - CRSF_MID) / CRSF_AMP
             ch1_normalized = (channels[1] - CRSF_MID) / CRSF_AMP
-            print("CH0(Steer): {:4d} -> {:+.2f}, CH1(Throttle): {:4d} -> {:+.2f}".format(
+            #print("CH0(Steer): {:4d} -> {:+.2f}, CH1(Throttle): {:4d} -> {:+.2f}".format(
                 channels[0], ch0_normalized, channels[1], ch1_normalized))
             
             
@@ -348,7 +349,7 @@ while True:
         GPIO_FWD.value(0)
         GPIO_REV.value(0)
         motor_pwm.duty_u16(65535)
-        print("NO CRSF SIGNAL - SAFETY MODE")
+        #print("NO CRSF SIGNAL - SAFETY MODE")
     
     
     utime.sleep_ms(10)
