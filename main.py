@@ -34,7 +34,7 @@ DEADZONE = 0.1
 
 crsf_uart = machine.UART(1, baudrate=420000, rx=13)
 vesc_uart = machine.UART(2, baudrate=115200, tx=45, rx=0)
-wdt = WDT(timeout=2000)
+wdt = WDT(timeout=1000)
 
 CHANNELS_STRUCT = {}
 for i in range(16):
@@ -338,7 +338,7 @@ while True:
             ch0_normalized = (channels[0] - CRSF_MID) / CRSF_AMP
             ch1_normalized = (channels[1] - CRSF_MID) / CRSF_AMP
             #print("CH0(Steer): {:4d} -> {:+.2f}, CH1(Throttle): {:4d} -> {:+.2f}".format(
-                channels[0], ch0_normalized, channels[1], ch1_normalized))
+            #    channels[0], ch0_normalized, channels[1], ch1_normalized))
             
             
             last_channels = channels.copy() if hasattr(channels, 'copy') else channels[:]
